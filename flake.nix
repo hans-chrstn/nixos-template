@@ -82,7 +82,6 @@
   in {
     nixosConfigurations = lib.mapAttrs (hostname: hostConfig:
       lib.nixosSystem {
-        system = hostConfig.arch;
         specialArgs = {
           inherit inputs;
           modules = modules.nixos;
@@ -90,6 +89,7 @@
         modules = [
           modules.nixos.common-linux
           modules.nixos.common-universal
+          {nixpkgs.hostPlatform = hostConfig.arch;}
           {nixpkgs.overlays = overlays ++ [customPackagesOverlay];}
           ./hosts/${hostname}
           (lib.mkIf (hostConfig.type == "wsl") nixos-wsl.nixosModules.wsl)
@@ -117,13 +117,13 @@
 
     darwinConfigurations = lib.mapAttrs (hostname: hostConfig:
       nix-darwin.lib.darwinSystem {
-        system = hostConfig.arch;
         specialArgs = {
           inherit inputs;
           modules = modules.nixos;
         };
         modules = [
           modules.nixos.common-universal
+          {nixpkgs.hostPlatform = hostConfig.arch;}
           {nixpkgs.overlays = overlays ++ [customPackagesOverlay];}
           ./hosts/${hostname}
           home-manager.darwinModules.home-manager
